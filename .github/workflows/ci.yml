@@ -17,7 +17,7 @@ jobs:
       - name: Resolve pgmorph dependencies
         run: |
           rm uv.lock
-          docker run --rm --volume "$PWD:/workspace" --workdir /workspace ghcr.io/astral-sh/uv:0.14.0 uv lock
+          docker run --rm --volume "$PWD:/workspace" --workdir /workspace ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f lock
           echo PGMORPH_LOCK_BEGIN
           base64 -w0 uv.lock
           echo
