@@ -83,13 +83,11 @@ h2 { font-size: clamp(32px, 3.6vw, 48px); line-height: 1.18; font-weight: 700; c
 
 .flow-section { background: var(--surface-alt); border-top: 1px solid #e1e9f1; border-bottom: 1px solid #e1e9f1; }
 .section-intro.compact { margin-bottom: 34px; }
-.diagram-card { margin: 0; overflow: hidden; border: 1px solid #d7e2ec; border-radius: 15px; background: white; box-shadow: var(--shadow); }
-.diagram-topline { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 17px 24px; border-bottom: 1px solid #e6edf3; }
-.diagram-topline strong { font-size: 13px; }
-.diagram-topline span { color: #78889a; font: 11px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
-.diagram-scroll { overflow-x: auto; scrollbar-color: #a6bacf transparent; }
-.diagram-scroll img { display: block; width: 100%; min-width: 680px; height: auto; }
-.diagram-caption { padding: 17px 24px; border-top: 1px solid #e6edf3; color: #718296; font-size: 12px; line-height: 1.7; }
+.migration-diagram { margin: 0; border-top: 1px solid var(--edge); border-bottom: 1px solid var(--edge); }
+.mermaid-scroll { overflow-x: auto; padding: 30px 16px 16px; }
+.mermaid { display: flex; justify-content: center; align-items: center; margin: 0 auto; min-width: 580px; font-size: 14px; }
+.mermaid svg { display: block; width: 100%; max-width: 830px; height: auto; }
+.migration-diagram figcaption { padding: 13px 16px 18px; color: var(--muted); font-size: 12px; line-height: 1.65; text-align: center; }
 
 .integration-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 88px; align-items: center; }
 .integration-copy > p { max-width: 510px; color: var(--muted); line-height: 1.8; }
@@ -172,7 +170,6 @@ h2 { font-size: clamp(32px, 3.6vw, 48px); line-height: 1.18; font-weight: 700; c
   .versions { justify-content: start; }
   .footer-content { flex-wrap: wrap; gap: 12px; }
   .footer-content > div { width: 100%; }
-  .diagram-topline span { display: none; }
 }
 @media (max-width: 390px) {
   .site-nav a { font-size: 10px; }

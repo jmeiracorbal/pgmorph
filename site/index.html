@@ -91,15 +91,21 @@
         <div class="container">
           <div class="section-intro compact">
             <div class="section-label">02 / STARTUP LIFECYCLE</div>
-            <h2 id="lifecycle-title">One startup. Two paths.</h2>
-            <p>Whether PostgreSQL is starting with a new volume or reusing an existing one, it applies the right migrations before accepting client connections.</p>
+            <h2 id="lifecycle-title">Startup flow</h2>
+            <p>PostgreSQL initializes an empty data directory once. On later starts, pgmorph applies pending Alembic revisions before the server accepts connections.</p>
           </div>
-          <figure class="diagram-card">
-            <div class="diagram-topline"><strong>PostgreSQL startup</strong><span>same container · local socket</span></div>
-            <div class="diagram-scroll">
-              <img src="assets/lifecycle.svg" alt="Flowchart: start PostgreSQL, check if PGDATA is empty, initialize and run first-start scripts if new or run Alembic on an existing volume, then serve clients." width="1160" height="420">
+          <figure class="migration-diagram">
+            <div class="mermaid-scroll">
+              <pre class="mermaid" role="img" aria-label="PostgreSQL startup flow. If the data directory is empty, initialize the cluster and run first-start scripts including Alembic. Otherwise apply pending revisions with Alembic. When complete, PostgreSQL accepts client connections.">
+flowchart TB
+    A["PostgreSQL entrypoint"] --> B{"Existing data directory?"}
+    B -->|No| C["Initialize cluster and run first-start scripts"]
+    B -->|Yes| D["Apply pending Alembic revisions"]
+    C --> E["Accept client connections"]
+    D --> E
+              </pre>
             </div>
-            <figcaption class="diagram-caption">First-start scripts are not repeated on existing volumes. Only pending Alembic revisions are applied.</figcaption>
+            <figcaption>All steps run in the same container. The temporary PostgreSQL server uses a local Unix socket.</figcaption>
           </figure>
         </div>
       </section>
@@ -163,5 +169,34 @@
         <div><a href="https://github.com/jmeiracorbal/pgmorph" target="_blank" rel="noopener noreferrer">Source</a><a href="https://github.com/jmeiracorbal/pgmorph/issues" target="_blank" rel="noopener noreferrer">Issues</a><a href="https://github.com/jmeiracorbal/pgmorph/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">License</a></div>
       </div>
     </footer>
+    <script type="module">
+      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@12.3.0/dist/mermaid.esm.min.mjs";
+
+      mermaid.initialize({
+        startOnLoad: false,
+        securityLevel: "strict",
+        theme: "base",
+        themeVariables: {
+          fontFamily: "-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif",
+          fontSize: "14px",
+          primaryColor: "#ffffff",
+          primaryTextColor: "#17283d",
+          primaryBorderColor: "#9db0c0",
+          lineColor: "#8197ac",
+          secondaryColor: "#f6f9fc",
+          tertiaryColor: "#ffffff",
+          edgeLabelBackground: "#ffffff"
+        },
+        flowchart: {
+          curve: "linear",
+          htmlLabels: false,
+          useMaxWidth: true,
+          nodeSpacing: 65,
+          rankSpacing: 65
+        }
+      });
+
+      await mermaid.run({ querySelector: ".mermaid" });
+    </script>
   </body>
 </html>
