@@ -27,8 +27,8 @@ jobs:
       - name: Validate offline migration SQL extraction
         run: |
           mkdir -p "$RUNNER_TEMP/pgmorph-sql"
-          docker run --rm --volume "$RUNNER_TEMP/pgmorph-sql:/export" --entrypoint alembic-squawk pgmorph:integration-v2 --out-dir /export
-          test -s "$RUNNER_TEMP/pgmorph-sql/0001_create_records.sql"
-          test -s "$RUNNER_TEMP/pgmorph-sql/0002_add_status.sql"
+          docker run --rm --volume "$RUNNER_TEMP/pgmorph-sql:/export" --entrypoint alembic-squawk pgmorph:integration-v2 --out-dir /export/sql
+          test -s "$RUNNER_TEMP/pgmorph-sql/sql/0001_create_records.sql"
+          test -s "$RUNNER_TEMP/pgmorph-sql/sql/0002_add_status.sql"
       - name: Test schema evolution and recovery
         run: bash tests/integration.sh
