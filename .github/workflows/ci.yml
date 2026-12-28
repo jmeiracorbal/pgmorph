@@ -14,6 +14,14 @@ jobs:
         run: |
           bash -n docker-entrypoint.sh docker-entrypoint-initdb.d/10-pgmorph.sh tests/integration.sh
           python3 -m compileall -q migrations tests/fixtures
+      - name: Resolve pgmorph dependencies
+        run: |
+          rm uv.lock
+          docker run --rm --volume "$PWD:/workspace" --workdir /workspace ghcr.io/astral-sh/uv:0.14.0 uv lock
+          echo PGMORPH_LOCK_BEGIN
+          base64 -w0 uv.lock
+          echo
+          echo PGMORPH_LOCK_END
       - name: Build integration images
         run: |
           docker build --target integration-v1 --tag pgmorph:integration-v1 .
