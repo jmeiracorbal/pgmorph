@@ -8,6 +8,22 @@ on:
 jobs:
   integration:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: 15-bookworm
+            postgres_image: postgres:15-bookworm
+          - variant: 16-bookworm
+            postgres_image: postgres:16-bookworm@sha256:13549a9e842d6c688c77087e518976f54fa998fb961eeb642e9f86ff0af27caa
+          - variant: 16-alpine
+            postgres_image: postgres:16-alpine3.25
+          - variant: 17-trixie
+            postgres_image: postgres:17-trixie
+          - variant: 18-trixie
+            postgres_image: postgres:18-trixie
+          - variant: 19-alpine
+            postgres_image: postgres:19-alpine3.25
     steps:
       - uses: actions/checkout@v4
       - name: Validate source syntax
@@ -17,24 +33,24 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           version: "0.14.0"
-      - name: Resolve versioned runtime and lint dependencies
-        run: |
-          uv lock --python 3.12
-          echo PGMORPH_LOCK_BEGIN
-          base64 -w0 uv.lock
-          echo
-          echo PGMORPH_LOCK_END
+      - name: Validate the committed dependency lock
+        run: uv lock --check --python 3.12
       - name: Build integration images
+        env:
+          POSTGRES_IMAGE: ${{ matrix.postgres_image }}
         run: |
-          docker build --target integration-v1 --tag pgmorph:integration-v1 .
-          docker build --target integration-v2 --tag pgmorph:integration-v2 .
-          docker build --target integration-bad --tag pgmorph:integration-bad .
+          docker build --build-arg POSTGRES_IMAGE="$POSTGRES_IMAGE" --target integration-v1 --tag pgmorph:integration-v1 .
+          docker build --build-arg POSTGRES_IMAGE="$POSTGRES_IMAGE" --target integration-v2 --tag pgmorph:integration-v2 .
+          docker build --build-arg POSTGRES_IMAGE="$POSTGRES_IMAGE" --target integration-bad --tag pgmorph:integration-bad .
       - name: Validate runtime dependency isolation
         run: |
           docker run --rm --entrypoint bash pgmorph:integration-v1 -c '! command -v uv && ! command -v alembic-squawk && test -f /opt/pgmorph/uv.lock'
       - name: Extract SQL using build-only Squawk
+        if: matrix.variant == '16-bookworm'
+        env:
+          POSTGRES_IMAGE: ${{ matrix.postgres_image }}
         run: |
-          docker build --target integration-lint --tag pgmorph:integration-lint .
+          docker build --build-arg POSTGRES_IMAGE="$POSTGRES_IMAGE" --target integration-lint --tag pgmorph:integration-lint .
           mkdir -p "$RUNNER_TEMP/pgmorph-sql"
           docker run --rm --volume "$RUNNER_TEMP/pgmorph-sql:/export" --entrypoint alembic-squawk pgmorph:integration-lint --out-dir /export/sql
           test -s "$RUNNER_TEMP/pgmorph-sql/sql/0001_create_records.sql"

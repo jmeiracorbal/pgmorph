@@ -23,6 +23,7 @@ start() {
       --env POSTGRES_USER=pgmorph_test \
       --env POSTGRES_PASSWORD=pgmorph_test \
       --volume "$volume:$(docker image inspect --format '{{range $path, $_ := .Config.Volumes}}{{$path}}{{end}}' "$image")" \
+      --volume "$PWD/tests/fixtures/initdb.d/20-initialization.sql:/docker-entrypoint-initdb.d/20-initialization.sql:ro" \
       "$image" > /dev/null
 }
 
@@ -55,6 +56,7 @@ stop() {
 start pgmorph:integration-v1
 wait_healthy
 [[ "$(sql 'SELECT version_num FROM alembic_version')" == "0001" ]]
+[[ "$(sql 'SELECT COUNT(*) FROM initialization_marker')" == "1" ]]
 sql "INSERT INTO records (id, label) VALUES (1, 'preserved')" >/dev/null
 stop
 
