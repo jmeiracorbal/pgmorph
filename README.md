@@ -5,31 +5,29 @@
 <p align="center">
   <a href="https://github.com/jmeiracorbal/pgmorph/actions/workflows/ci.yml"><img src="https://github.com/jmeiracorbal/pgmorph/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <img src="https://img.shields.io/badge/PostgreSQL-15--19-336791?logo=postgresql&logoColor=white" alt="PostgreSQL 15–19">
-  <img src="https://img.shields.io/badge/variants-20-64748b" alt="20 variants">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-64748b" alt="MIT license"></a>
 </p>
 
-<p align="center"><strong>PostgreSQL images with built-in, versioned schema evolution.</strong></p>
+<p align="center"><strong>PostgreSQL with automatic, versioned schema migrations.</strong></p>
 
-## The idea
+## Why pgmorph?
 
-The official PostgreSQL image runs `/docker-entrypoint-initdb.d` only for an empty data directory. **pgmorph** extends its startup behavior to apply pending Alembic migrations on every start, including when a persistent volume already exists. No separate migration container or application-side migration command.
+The official PostgreSQL image runs initialization scripts only when the data directory is empty. **pgmorph** also runs pending Alembic migrations when an existing database starts, so your schema evolves alongside your PostgreSQL image.
+
+No separate migration container, manual migration command, or changes to your application's startup process.
 
 ## How it works
 
-1. Preserve PostgreSQL's native entrypoint, configuration, and first-boot initialization scripts.
-2. Run Alembic against the built-in, socket-only temporary PostgreSQL process **inside the same container**.
-3. Start the regular PostgreSQL server only after migrations succeed. Migration errors abort startup; fixing the revisions remains the schema author's responsibility.
+1. PostgreSQL retains its standard configuration, persistent storage, and first-start initialization scripts.
+2. On each start, Alembic applies any pending revisions before PostgreSQL accepts external connections.
+3. If a revision fails, startup stops and Alembic reports the error. Your data directory is preserved.
 
-## Images and releases
+## Use it
 
-A [single multistage Dockerfile](Dockerfile) supports **PostgreSQL 15–19** on Debian Bookworm, Debian Trixie, Alpine 3.24 and Alpine 3.25. The [pinned image catalog](postgres-variants.json) supplies the same 20 variants to CI and release builds. Python dependencies are installed inside Docker from `uv.lock`; uv and Squawk do not ship in the runtime image.
-
-Publishing a GitHub release tagged `vX.Y.Z` runs the full integration matrix, then publishes each passing variant to GHCR for `linux/amd64` and `linux/arm64`. Tags explicitly include both the pgmorph release and PostgreSQL variant; there is no floating `latest` tag.
+Choose a pgmorph image matching your PostgreSQL version and distribution. In your derived image, copy your Alembic revisions to:
 
 ```dockerfile
-FROM ghcr.io/jmeiracorbal/pgmorph:0.1.0-pg16-bookworm
 COPY database/migrations/versions/ /opt/pgmorph/migrations/versions/
 ```
 
-*Example tag only. No container images have been published yet.*
+pgmorph handles schema upgrades during startup. You remain in control of your migration scripts.
