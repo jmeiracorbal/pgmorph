@@ -17,6 +17,7 @@ This shows the intended contract; no public image has been published.
 
 ## Startup guarantees
 
+- `POSTGRES_DB`, `POSTGRES_USER`, and `POSTGRES_PASSWORD` are required and validated explicitly.
 - Cluster initialization occurs only when `PGDATA` is empty.
 - `/docker-entrypoint-initdb.d` contains only the versioned migration adapter. Other entries are rejected.
 - Alembic determines pending revisions and operates inside a single database transaction with an advisory lock.

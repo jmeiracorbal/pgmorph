@@ -5,8 +5,12 @@ volume=pgmorph-integration
 container=pgmorph-integration
 
 cleanup() {
-    docker rm -f "$container" >/dev/null 2>&1 || true
-    docker volume rm -f "$volume" >/dev/null 2>&1 || true
+    if docker container inspect "$container" >/dev/null 2>&1; then
+        docker rm -f "$container" >/dev/null
+    fi
+    if docker volume inspect "$volume" >/dev/null 2>&1; then
+        docker volume rm "$volume" >/dev/null
+    fi
 }
 trap cleanup EXIT
 

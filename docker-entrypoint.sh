@@ -340,6 +340,10 @@ _main() {
 	fi
 
 	if [ "$1" = 'postgres' ] && ! _pg_want_help "$@"; then
+		if [ -z "${POSTGRES_DB:-}" ] || [ -z "${POSTGRES_USER:-}" ] || [ -z "${POSTGRES_PASSWORD:-}" ]; then
+			echo >&2 "pgmorph: POSTGRES_DB, POSTGRES_USER and POSTGRES_PASSWORD are required"
+			exit 1
+		fi
 		docker_setup_env
 		# setup data directories and permissions (when run as root)
 		docker_create_db_directories
@@ -365,7 +369,7 @@ _main() {
 		fi
 
 		# Run Alembic through the Unix socket before opening TCP.
-		export PGPASSWORD="${PGPASSWORD:-$POSTGRES_PASSWORD}"
+		export PGPASSWORD="$POSTGRES_PASSWORD"
 		docker_temp_server_start "$@"
 		if [ -z "$DATABASE_ALREADY_EXISTS" ]; then
 			docker_setup_db
