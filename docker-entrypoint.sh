@@ -371,11 +371,13 @@ _main() {
 		# Run Alembic through the Unix socket before opening TCP.
 		export PGPASSWORD="$POSTGRES_PASSWORD"
 		docker_temp_server_start "$@"
+		trap 'docker_temp_server_stop' EXIT
 		if [ -z "$DATABASE_ALREADY_EXISTS" ]; then
 			docker_setup_db
 		fi
 		docker_process_init_files "${init_files[@]}"
 		docker_temp_server_stop
+		trap - EXIT
 		unset PGPASSWORD
 
 		unset "${!POSTGRES_@}"
