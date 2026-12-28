@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate source syntax
+        run: |
+          bash -n docker-entrypoint.sh docker-entrypoint-initdb.d/10-pgmorph.sh tests/integration.sh
+          python3 -m compileall -q migrations tests/fixtures
+      - name: Build integration images
+        run: |
+          docker build --target integration-v1 --tag pgmorph:integration-v1 .
+          docker build --target integration-v2 --tag pgmorph:integration-v2 .
+          docker build --target integration-bad --tag pgmorph:integration-bad .
+      - name: Test schema evolution and recovery
+        run: bash tests/integration.sh
