@@ -32,7 +32,7 @@ jobs:
           node-version: '22'
       - name: Render startup diagram with Mermaid
         run: |
-          npx --yes --package=@mermaid-js/mermaid-cli@12.2.0 mmdc --input site/diagrams/startup.mmd --output site/assets/startup.svg --configFile site/diagrams/mermaid.json --backgroundColor transparent
+          npx --yes --package=@mermaid-js/mermaid-cli@12.2.0 mmdc --input site/diagrams/startup.mmd --output site/assets/startup.svg --configFile site/diagrams/mermaid.json --backgroundColor transparent --puppeteerConfigFile site/diagrams/puppeteer.json
           test -s site/assets/startup.svg
           grep -q '<svg' site/assets/startup.svg
       - uses: actions/configure-pages@v5
