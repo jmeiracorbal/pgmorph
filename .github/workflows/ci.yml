@@ -24,5 +24,11 @@ jobs:
           docker build --target integration-v1 --tag pgmorph:integration-v1 .
           docker build --target integration-v2 --tag pgmorph:integration-v2 .
           docker build --target integration-bad --tag pgmorph:integration-bad .
+      - name: Validate offline migration SQL extraction
+        run: |
+          mkdir -p "$RUNNER_TEMP/pgmorph-sql"
+          docker run --rm --volume "$RUNNER_TEMP/pgmorph-sql:/export" --entrypoint alembic-squawk pgmorph:integration-v2 --out-dir /export
+          test -s "$RUNNER_TEMP/pgmorph-sql/0001_create_records.sql"
+          test -s "$RUNNER_TEMP/pgmorph-sql/0002_add_status.sql"
       - name: Test schema evolution and recovery
         run: bash tests/integration.sh

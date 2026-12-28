@@ -6,7 +6,7 @@ The image extends PostgreSQL's native startup logic: a new data directory is ini
 
 ## Consumer image
 
-Build from a published pgmorph image and copy the project's versioned Alembic scripts to `/opt/pgmorph/migrations/versions/`. The base image owns the Alembic migration environment.
+Build from a published pgmorph image and copy the project's versioned Alembic scripts to `/opt/pgmorph/migrations/versions/`. The base image owns the Alembic migration environment. The bundled alembic-squawk CLI exports per-revision SQL for static checks; it does not apply schema changes or run during startup.
 
 ```dockerfile
 FROM ghcr.io/jmeiracorbal/pgmorph:<published-version>
