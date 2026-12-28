@@ -6,7 +6,7 @@ The image extends PostgreSQL's native startup logic: a new data directory is ini
 
 ## Consumer image
 
-Build from a published pgmorph image and copy the project's versioned Alembic scripts to `/opt/pgmorph/migrations/versions/`. The base image owns the Alembic migration environment. The bundled alembic-squawk CLI exports per-revision SQL for static checks; it does not apply schema changes or run during startup.
+Build from a published pgmorph image and copy the project's versioned Alembic scripts to `/opt/pgmorph/migrations/versions/`. The base image installs pgmorph as a Python package and owns the Alembic migration environment. Squawk is available only in the build-time lint stage; it is not installed in the runtime image.
 
 ```dockerfile
 FROM ghcr.io/jmeiracorbal/pgmorph:<published-version>
@@ -26,3 +26,13 @@ This shows the intended contract; no public image has been published.
 - No separate migration container, post-start execution or application dependency on Alembic.
 
 Major PostgreSQL upgrades and application-release rollback are outside this project's scope.
+
+## Image build
+
+The Dockerfile builds the Python package and runtime dependencies in a dedicated builder stage using the committed `pyproject.toml` and `uv.lock`. It creates Python and the virtual environment only inside Docker.
+
+The runtime stage copies the installed Python interpreter and non-editable virtual environment, but not uv or the lint dependencies. The committed lockfile is also retained in the runtime image. The `integration-lint` target contains Squawk to extract SQL for CI without adding lint tools to production images.
+
+```sh
+docker build --target runtime -t pgmorph:runtime .
+```
