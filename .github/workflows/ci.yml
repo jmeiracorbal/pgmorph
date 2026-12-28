@@ -26,11 +26,11 @@ jobs:
           jq -e '
             (.variants | length == 20) and
             (([.variants[] | .major + "-" + .variant] | unique | length) == 20) and
-            all(.variants[];
-              (.major | test("^(15|16|17|18|19)$")) and
-              (.variant | test("^(trixie|bookworm|alpine3\\.25|alpine3\\.24)$")) and
-              (.image | startswith("docker.io/library/postgres:" + .major + "-" + .variant + "@sha256:")) and
-              (.image | test("@sha256:[a-f0-9]{64}$"))
+            all(.variants[]; . as $row |
+              ($row.major | test("^(15|16|17|18|19)$")) and
+              ($row.variant | test("^(trixie|bookworm|alpine3\\.25|alpine3\\.24)$")) and
+              ($row.image | startswith("docker.io/library/postgres:" + $row.major + "-" + $row.variant + "@sha256:")) and
+              ($row.image | test("@sha256:[a-f0-9]{64}$"))
             )
           ' postgres-variants.json
           printf 'matrix=%s\n' "$(jq -c '{include: .variants}' postgres-variants.json)" >> "$GITHUB_OUTPUT"
