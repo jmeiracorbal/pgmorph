@@ -1,6 +1,6 @@
 FROM postgres:16-bookworm@sha256:13549a9e842d6c688c77087e518976f54fa998fb961eeb642e9f86ff0af27caa AS pgmorph
 
-COPY --from=ghcr.io/astral-sh/uv:0.14.0@sha256:c6596cb2d83b5631eadfed47fc0e764ff04410627982464a773739d93a8a23a6 /uv /uvx /bin/
+COPY --from=ghcr.io/astral-sh/uv:0.14.0@sha256:32a7bb39b496babbd997b0a39a4d66c126bdaf5661b302bf6f06abda8deca6ff /uv /uvx /bin/
 
 ENV UV_PYTHON_INSTALL_DIR=/opt/pgmorph/python
 WORKDIR /opt/pgmorph
