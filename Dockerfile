@@ -32,7 +32,8 @@ COPY docker-entrypoint-initdb.d/10-pgmorph.sh /docker-entrypoint-initdb.d/10-pgm
 COPY alembic.ini ./
 COPY migrations/ ./migrations/
 
-RUN chmod 755 /usr/local/bin/docker-entrypoint.sh /docker-entrypoint-initdb.d/10-pgmorph.sh
+RUN mkdir -p /opt/pgmorph/migrations/versions \
+    && chmod 755 /usr/local/bin/docker-entrypoint.sh /docker-entrypoint-initdb.d/10-pgmorph.sh
 
 HEALTHCHECK --interval=5s --timeout=5s --retries=20 CMD ["pg_isready", "-h", "127.0.0.1"]
 

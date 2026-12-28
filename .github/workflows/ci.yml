@@ -10,21 +10,31 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate shell syntax
-        run: bash -n docker-entrypoint.sh docker-entrypoint-initdb.d/10-pgmorph.sh tests/integration.sh
-      - name: Build runtime and integration images
+      - name: Validate source syntax
         run: |
-          docker build --target runtime --tag pgmorph:runtime .
+          bash -n docker-entrypoint.sh docker-entrypoint-initdb.d/10-pgmorph.sh tests/integration.sh
+          python3 -m compileall -q migrations tests/fixtures
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.14.0"
+      - name: Resolve versioned runtime and lint dependencies
+        run: |
+          uv lock --python 3.12
+          echo PGMORPH_LOCK_BEGIN
+          base64 -w0 uv.lock
+          echo
+          echo PGMORPH_LOCK_END
+      - name: Build integration images
+        run: |
           docker build --target integration-v1 --tag pgmorph:integration-v1 .
           docker build --target integration-v2 --tag pgmorph:integration-v2 .
           docker build --target integration-bad --tag pgmorph:integration-bad .
+      - name: Validate runtime dependency isolation
+        run: |
+          docker run --rm --entrypoint bash pgmorph:integration-v1 -c '! command -v uv && ! command -v alembic-squawk && test -f /opt/pgmorph/uv.lock'
+      - name: Extract SQL using build-only Squawk
+        run: |
           docker build --target integration-lint --tag pgmorph:integration-lint .
-      - name: Verify installed runtime package
-        run: |
-          docker run --rm --entrypoint python pgmorph:runtime -c 'from importlib.metadata import version; from importlib.resources import files; import pgmorph.schema; assert version("pgmorph") == "0.1.0"; assert "pg_advisory_xact_lock" in files("pgmorph").joinpath("lock.sql").read_text()'
-          docker run --rm --entrypoint bash pgmorph:runtime -c '! command -v uv && ! command -v alembic-squawk && test -f /opt/pgmorph/uv.lock'
-      - name: Validate offline migration SQL extraction
-        run: |
           mkdir -p "$RUNNER_TEMP/pgmorph-sql"
           docker run --rm --volume "$RUNNER_TEMP/pgmorph-sql:/export" --entrypoint alembic-squawk pgmorph:integration-lint --out-dir /export/sql
           test -s "$RUNNER_TEMP/pgmorph-sql/sql/0001_create_records.sql"

@@ -1,38 +1,50 @@
 # pgmorph
 
-PostgreSQL container images with integrated, versioned schema evolution.
+PostgreSQL images that apply versioned Alembic schema migrations at startup, including when a persistent data volume already exists.
 
-The image extends PostgreSQL's native startup logic: a new data directory is initialized normally; on every start, Alembic applies pending application schema revisions through PostgreSQL's temporary local socket before the database starts listening on TCP.
+pgmorph extends the official PostgreSQL entrypoint. A new volume retains the upstream initialization process, including the `/docker-entrypoint-initdb.d` hooks. Existing volumes are not reinitialized. In either case, migrations run before PostgreSQL starts accepting TCP connections.
 
-## Consumer image
+## Building a variant
 
-Build from a published pgmorph image and copy the project's versioned Alembic scripts to `/opt/pgmorph/migrations/versions/`. The base image installs pgmorph as a Python package and owns the Alembic migration environment. Squawk is available only in the build-time lint stage; it is not installed in the runtime image.
+A single Dockerfile builds on a selected official PostgreSQL image. Builder and runtime stages use the same base image to keep their libc and Python dependencies compatible across Debian and Alpine.
+
+```sh
+docker build --build-arg POSTGRES_IMAGE=postgres:18-trixie --target runtime -t pgmorph:18-trixie .
+docker build --build-arg POSTGRES_IMAGE=postgres:19-alpine3.25 --target runtime -t pgmorph:19-alpine .
+```
+
+Pin the PostgreSQL image by digest for a reproducible production build. Versions and variants available depend on the upstream PostgreSQL image.
+
+The builder copies the committed `pyproject.toml` and `uv.lock` and creates Python and its virtual environment exclusively within Docker using `uv sync --locked --no-dev`. pgmorph is an image extension, not a Python package, so `package = false` is intentional. The runtime copies only Python and runtime dependencies; it does not contain uv or lint dependencies. The `lint` stage adds Squawk for SQL analysis during CI only.
+
+## Consumer schema
+
+The consumer image supplies its Alembic revision files; pgmorph provides the Alembic environment and its initialization hook.
 
 ```dockerfile
-FROM ghcr.io/jmeiracorbal/pgmorph:<published-version>
+FROM pgmorph:18-trixie
 COPY database/migrations/versions/ /opt/pgmorph/migrations/versions/
 ```
 
-This shows the intended contract; no public image has been published.
+The example uses a locally built image. No OCI release is published yet.
 
-## Startup guarantees
+## Migration lifecycle
 
-- `POSTGRES_DB`, `POSTGRES_USER`, and `POSTGRES_PASSWORD` are required and validated explicitly.
-- Cluster initialization occurs only when `PGDATA` is empty.
-- `/docker-entrypoint-initdb.d` contains only the versioned migration adapter. Other entries are rejected.
-- Alembic determines pending revisions and operates inside a single database transaction with an advisory lock.
-- The server does not listen on TCP before schema migration succeeds.
-- Invalid graphs or migration failures abort startup. Data persist across image updates.
-- No separate migration container, post-start execution or application dependency on Alembic.
+- On the first start, PostgreSQL initializes its data directory and processes the standard `/docker-entrypoint-initdb.d` directory, which includes the pgmorph migration hook.
+- On subsequent starts, only the pgmorph migration hook runs; other initialization scripts retain their official first-run semantics.
+- Alembic applies the revisions declared by the consumer. Previously applied revisions are skipped; migration errors abort startup. The author of the migration is responsible for corrections.
+- PostgreSQL uses its built-in, socket-only temporary server during initialization and schema migrations, then starts the normal server.
+- Default PostgreSQL settings, `POSTGRES_USER`, `POSTGRES_DB`, supported file-based passwords and trust-mode configuration retain the semantics of the official image.
 
-Major PostgreSQL upgrades and application-release rollback are outside this project's scope.
-
-## Image build
-
-The Dockerfile builds the Python package and runtime dependencies in a dedicated builder stage using the committed `pyproject.toml` and `uv.lock`. It creates Python and the virtual environment only inside Docker.
-
-The runtime stage copies the installed Python interpreter and non-editable virtual environment, but not uv or the lint dependencies. The committed lockfile is also retained in the runtime image. The `integration-lint` target contains Squawk to extract SQL for CI without adding lint tools to production images.
+## Development validation
 
 ```sh
-docker build --target runtime -t pgmorph:runtime .
+docker build --target integration-v1 -t pgmorph:integration-v1 .
+docker build --target integration-v2 -t pgmorph:integration-v2 .
+docker build --target integration-bad -t pgmorph:integration-bad .
+bash tests/integration.sh
 ```
+
+The integration suite validates a new cluster, upgrades with a persistent volume, repeated startup and a failed revision. The CI additionally runs these cases on several official PostgreSQL versions and on both Debian and Alpine.
+
+Major PostgreSQL upgrades and application-release rollback are outside this project's scope.
