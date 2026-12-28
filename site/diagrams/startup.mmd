@@ -1,0 +1,7 @@
+flowchart TB
+  start["PostgreSQL entrypoint"] --> data{"Empty data directory?"}
+  data -->|Yes| init["Initialize cluster"]
+  init --> hooks["Run first-start scripts and Alembic"]
+  data -->|No| migrations["Apply pending Alembic revisions"]
+  hooks --> ready["Accept client connections"]
+  migrations --> ready

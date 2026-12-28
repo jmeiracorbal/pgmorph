@@ -63,7 +63,7 @@
       <section class="section" id="why" aria-labelledby="why-title">
         <div class="container">
           <div class="section-intro">
-            <div class="section-label">01 / THE IDEA</div>
+            <div class="section-label">OVERVIEW</div>
             <h2 id="why-title">Schema evolution belongs<br>to the database image.</h2>
             <p>PostgreSQL's standard initialization scripts run only for a new data directory. pgmorph extends that behavior with Alembic, so an existing database can evolve with the next image.</p>
           </div>
@@ -90,22 +90,15 @@
       <section class="section flow-section" id="lifecycle" aria-labelledby="lifecycle-title">
         <div class="container">
           <div class="section-intro compact">
-            <div class="section-label">02 / STARTUP LIFECYCLE</div>
+            <div class="section-label">HOW IT WORKS</div>
             <h2 id="lifecycle-title">Startup flow</h2>
-            <p>PostgreSQL initializes an empty data directory once. On later starts, pgmorph applies pending Alembic revisions before the server accepts connections.</p>
+            <p>New volumes are initialized once. Existing databases receive pending Alembic migrations before PostgreSQL accepts connections.</p>
           </div>
-          <figure class="migration-diagram">
-            <div class="mermaid-scroll">
-              <pre class="mermaid" role="img" aria-label="PostgreSQL startup flow. If the data directory is empty, initialize the cluster and run first-start scripts including Alembic. Otherwise apply pending revisions with Alembic. When complete, PostgreSQL accepts client connections.">
-flowchart TB
-    A["PostgreSQL entrypoint"] --> B{"Existing data directory?"}
-    B -->|No| C["Initialize cluster and run first-start scripts"]
-    B -->|Yes| D["Apply pending Alembic revisions"]
-    C --> E["Accept client connections"]
-    D --> E
-              </pre>
+          <figure class="startup-flow">
+            <div class="startup-flow-scroll">
+              <img src="assets/startup.svg" alt="PostgreSQL entrypoint checks whether the data directory is empty. A new directory is initialized and first-start scripts run. Otherwise Alembic applies pending revisions. Both paths lead to PostgreSQL accepting connections." width="960" height="420">
             </div>
-            <figcaption>All steps run in the same container. The temporary PostgreSQL server uses a local Unix socket.</figcaption>
+            <figcaption>One PostgreSQL container. Migration failures stop startup before clients connect.</figcaption>
           </figure>
         </div>
       </section>
@@ -113,7 +106,7 @@ flowchart TB
       <section class="section integration-section" id="integration" aria-labelledby="integration-title">
         <div class="container integration-grid">
           <div class="integration-copy">
-            <div class="section-label">03 / GET STARTED</div>
+            <div class="section-label">GET STARTED</div>
             <h2 id="integration-title">Bring your migrations.<br>Keep your workflow.</h2>
             <p>Extend the pgmorph image matching your PostgreSQL major version and distribution. Copy your existing Alembic revision files into the database image.</p>
             <div class="ownership">
@@ -135,23 +128,31 @@ flowchart TB
       </section>
 
       <section class="section compatibility-section" aria-labelledby="compatibility-title">
-        <div class="container compatibility-shell">
-          <div>
-            <div class="section-label">04 / COMPATIBILITY</div>
-            <h2 id="compatibility-title">Built around PostgreSQL.</h2>
-            <p>The schema lifecycle stays consistent across supported PostgreSQL images, including both Debian and Alpine variants.</p>
+        <div class="container">
+          <div class="section-intro compact">
+            <div class="section-label">COMPATIBILITY</div>
+            <h2 id="compatibility-title">Supported PostgreSQL images</h2>
+            <p>Select the PostgreSQL major version and base distribution that match your deployment.</p>
           </div>
-          <div class="versions" aria-label="Supported PostgreSQL major versions">
-            <span>15</span><span>16</span><span>17</span><span>18</span><span>19</span>
-            <small>PostgreSQL major versions</small>
+          <div class="compatibility-table-wrap">
+            <table class="compatibility-table">
+              <thead>
+                <tr><th scope="col">Distribution</th><th scope="col">PostgreSQL versions</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Debian Bookworm</th><td>15–19</td></tr>
+                <tr><th scope="row">Debian Trixie</th><td>15–19</td></tr>
+                <tr><th scope="row">Alpine 3.24</th><td>15–19</td></tr>
+                <tr><th scope="row">Alpine 3.25</th><td>15–19</td></tr>
+              </tbody>
+            </table>
           </div>
-          <div class="distributions"><span>Debian Bookworm</span><span>Debian Trixie</span><span>Alpine 3.24</span><span>Alpine 3.25</span></div>
         </div>
       </section>
 
       <section class="section faq-section" id="faq" aria-labelledby="faq-title">
         <div class="container faq-grid">
-          <div><div class="section-label">05 / QUESTIONS</div><h2 id="faq-title">The practical details.</h2></div>
+          <div><div class="section-label">QUESTIONS</div><h2 id="faq-title">The practical details.</h2></div>
           <div class="faq-items">
             <details><summary>Will existing data be preserved?</summary><p>Yes. pgmorph uses your existing PostgreSQL data directory and applies pending Alembic revisions. It does not initialize an existing volume again.</p></details>
             <details><summary>Are initialization scripts repeated?</summary><p>No. Scripts in <code>/docker-entrypoint-initdb.d</code> retain PostgreSQL's first-initialization behavior. On subsequent starts, pgmorph runs its Alembic migration hook.</p></details>
@@ -169,34 +170,5 @@ flowchart TB
         <div><a href="https://github.com/jmeiracorbal/pgmorph" target="_blank" rel="noopener noreferrer">Source</a><a href="https://github.com/jmeiracorbal/pgmorph/issues" target="_blank" rel="noopener noreferrer">Issues</a><a href="https://github.com/jmeiracorbal/pgmorph/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">License</a></div>
       </div>
     </footer>
-    <script type="module">
-      import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@12.3.0/dist/mermaid.esm.min.mjs";
-
-      mermaid.initialize({
-        startOnLoad: false,
-        securityLevel: "strict",
-        theme: "base",
-        themeVariables: {
-          fontFamily: "-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif",
-          fontSize: "14px",
-          primaryColor: "#ffffff",
-          primaryTextColor: "#17283d",
-          primaryBorderColor: "#9db0c0",
-          lineColor: "#8197ac",
-          secondaryColor: "#f6f9fc",
-          tertiaryColor: "#ffffff",
-          edgeLabelBackground: "#ffffff"
-        },
-        flowchart: {
-          curve: "linear",
-          htmlLabels: false,
-          useMaxWidth: true,
-          nodeSpacing: 65,
-          rankSpacing: 65
-        }
-      });
-
-      await mermaid.run({ querySelector: ".mermaid" });
-    </script>
   </body>
 </html>
