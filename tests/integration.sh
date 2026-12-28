@@ -22,7 +22,7 @@ start() {
       --env POSTGRES_DB=pgmorph_test \
       --env POSTGRES_USER=pgmorph_test \
       --env POSTGRES_PASSWORD=pgmorph_test \
-      --volume "$volume:/var/lib/postgresql/data" \
+      --volume "$volume:$(docker image inspect --format '{{range $path, $_ := .Config.Volumes}}{{$path}}{{end}}' "$image")" \
       "$image" > /dev/null
 }
 

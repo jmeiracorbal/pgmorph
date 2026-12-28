@@ -14,12 +14,5 @@ lint = [
   "alembic-squawk>=0.2.1,<0.3",
 ]
 
-[build-system]
-requires = ["hatchling>=1.26,<2"]
-build-backend = "hatchling.build"
-
 [tool.uv]
-package = true
-
-[tool.hatch.build.targets.wheel]
-packages = ["src/pgmorph"]
+package = false
