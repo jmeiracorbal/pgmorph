@@ -1,4 +1,4 @@
-flowchart TB
+flowchart LR
   start["PostgreSQL entrypoint"] --> data{"Empty data directory?"}
   data -->|Yes| init["Initialize cluster"]
   init --> hooks["Run first-start scripts and Alembic"]
