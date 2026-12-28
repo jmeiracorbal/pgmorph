@@ -1,0 +1,104 @@
+{
+  "variants": [
+    {
+      "major": "15",
+      "variant": "trixie",
+      "image": "docker.io/library/postgres:15-trixie@sha256:5d4ebd8c2a83b1322d09de54bbc5cf9aa452dad0437209204f6410603599b538"
+    },
+    {
+      "major": "15",
+      "variant": "bookworm",
+      "image": "docker.io/library/postgres:15-bookworm@sha256:d779f60c7ab018259d986f11f14f5ab741e76f94d2d8781019d1b946bb4bd4f7"
+    },
+    {
+      "major": "15",
+      "variant": "alpine3.25",
+      "image": "docker.io/library/postgres:15-alpine3.25@sha256:9b8a3e9df409af98166c2faa940273f65a7a09fe4d5639c12027106aaaf3f8c1"
+    },
+    {
+      "major": "15",
+      "variant": "alpine3.24",
+      "image": "docker.io/library/postgres:15-alpine3.24@sha256:8f2be9a53c1d8ac9b05479dfd67b7e9fcf50c121994507b010049dd17d56d7cb"
+    },
+    {
+      "major": "16",
+      "variant": "trixie",
+      "image": "docker.io/library/postgres:16-trixie@sha256:8c56a5f8982cf54400049fdfa1887ac6c3894f9a3c2e1c96646a69a7b9751084"
+    },
+    {
+      "major": "16",
+      "variant": "bookworm",
+      "image": "docker.io/library/postgres:16-bookworm@sha256:13549a9e842d6c688c77087e518976f54fa998fb961eeb642e9f86ff0af27caa"
+    },
+    {
+      "major": "16",
+      "variant": "alpine3.25",
+      "image": "docker.io/library/postgres:16-alpine3.25@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93"
+    },
+    {
+      "major": "16",
+      "variant": "alpine3.24",
+      "image": "docker.io/library/postgres:16-alpine3.24@sha256:42914b05f8e415ea80eb523e0e969468b03c9275dbe9de3fe7d465d2b0f3b7c9"
+    },
+    {
+      "major": "17",
+      "variant": "trixie",
+      "image": "docker.io/library/postgres:17-trixie@sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca20152a57"
+    },
+    {
+      "major": "17",
+      "variant": "bookworm",
+      "image": "docker.io/library/postgres:17-bookworm@sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8"
+    },
+    {
+      "major": "17",
+      "variant": "alpine3.25",
+      "image": "docker.io/library/postgres:17-alpine3.25@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325"
+    },
+    {
+      "major": "17",
+      "variant": "alpine3.24",
+      "image": "docker.io/library/postgres:17-alpine3.24@sha256:b1a82bbd00d3a590fa07ae000cf6043af30b41589fe4d1bfc758239d5ea610d7"
+    },
+    {
+      "major": "18",
+      "variant": "trixie",
+      "image": "docker.io/library/postgres:18-trixie@sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc"
+    },
+    {
+      "major": "18",
+      "variant": "bookworm",
+      "image": "docker.io/library/postgres:18-bookworm@sha256:d010eedf02d9fddccef1645e12d6ea4154b2b412606e130bc2149740613fcbc0"
+    },
+    {
+      "major": "18",
+      "variant": "alpine3.25",
+      "image": "docker.io/library/postgres:18-alpine3.25@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5"
+    },
+    {
+      "major": "18",
+      "variant": "alpine3.24",
+      "image": "docker.io/library/postgres:18-alpine3.24@sha256:35e905948140421ac0f2eb620a4c387d3d9de12d20e6654f14917dbd2851e0df"
+    },
+    {
+      "major": "19",
+      "variant": "trixie",
+      "image": "docker.io/library/postgres:19-trixie@sha256:a3b48114862b375a73475637947e96ac529f8833eb805f85e9b3c7257e5f03e8"
+    },
+    {
+      "major": "19",
+      "variant": "bookworm",
+      "image": "docker.io/library/postgres:19-bookworm@sha256:4883da92f5782327992f60b6ce96c4f20040c73bad8486cf8c40f9ed4c0b578b"
+    },
+    {
+      "major": "19",
+      "variant": "alpine3.25",
+      "image": "docker.io/library/postgres:19-alpine3.25@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8"
+    },
+    {
+      "major": "19",
+      "variant": "alpine3.24",
+      "image": "docker.io/library/postgres:19-alpine3.24@sha256:aa5f1dbf672ed8bedc75f350272ce9614808adb0891aeed17ddcc7178b210cb4"
+    }
+  ]
+}
