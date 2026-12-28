@@ -340,10 +340,6 @@ _main() {
 	fi
 
 	if [ "$1" = 'postgres' ] && ! _pg_want_help "$@"; then
-		if [ -z "${POSTGRES_DB:-}" ] || [ -z "${POSTGRES_USER:-}" ] || [ -z "${POSTGRES_PASSWORD:-}" ]; then
-			echo >&2 "pgmorph: POSTGRES_DB, POSTGRES_USER and POSTGRES_PASSWORD are required"
-			exit 1
-		fi
 		docker_setup_env
 		# setup data directories and permissions (when run as root)
 		docker_create_db_directories
@@ -352,7 +348,7 @@ _main() {
 			exec gosu postgres "$BASH_SOURCE" "$@"
 		fi
 
-		# Initialize the database cluster only if the volume is empty.
+		# Initialize the PostgreSQL data directory only when it is empty.
 		if [ -z "$DATABASE_ALREADY_EXISTS" ]; then
 			docker_verify_minimum_env
 			docker_error_old_databases
@@ -361,21 +357,24 @@ _main() {
 			pg_setup_hba_conf "$@"
 		fi
 
-		# The migration adapter is the only supported startup script.
-		local init_files=( /docker-entrypoint-initdb.d/* )
-		if [ "${#init_files[@]}" -ne 1 ] || [ "${init_files[0]}" != "/docker-entrypoint-initdb.d/10-pgmorph.sh" ]; then
-			echo >&2 "pgmorph: /docker-entrypoint-initdb.d must contain only 10-pgmorph.sh"
+		# Keep the original initialization hooks on first boot and apply
+		# versioned schema migrations on all subsequent boots as well.
+		# The temporary PostgreSQL instance remains socket-only.
+		if [ ! -x /docker-entrypoint-initdb.d/10-pgmorph.sh ]; then
+			echo >&2 'pgmorph: migration hook not found'
 			exit 1
 		fi
-
-		# Run Alembic through the Unix socket before opening TCP.
-		export PGPASSWORD="$POSTGRES_PASSWORD"
+		export PGPASSWORD="${PGPASSWORD:-$POSTGRES_PASSWORD}"
 		docker_temp_server_start "$@"
 		trap 'docker_temp_server_stop' EXIT
+
 		if [ -z "$DATABASE_ALREADY_EXISTS" ]; then
 			docker_setup_db
+			docker_process_init_files /docker-entrypoint-initdb.d/*
+		else
+			/docker-entrypoint-initdb.d/10-pgmorph.sh
 		fi
-		docker_process_init_files "${init_files[@]}"
+
 		docker_temp_server_stop
 		trap - EXIT
 		unset PGPASSWORD

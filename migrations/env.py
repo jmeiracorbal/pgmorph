@@ -1,22 +1,21 @@
-"""Produce offline SQL or apply online migrations under a PostgreSQL advisory lock."""
+"""Alembic environment for pgmorph database images."""
 
 import os
+from logging.config import fileConfig
 from pathlib import Path
 
 from alembic import context
-from alembic.script import ScriptDirectory
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL
 from sqlalchemy.pool import NullPool
 
 config = context.config
 
-if len(ScriptDirectory.from_config(config).get_heads()) != 1:
-    raise RuntimeError("pgmorph requires exactly one schema revision head")
+if config.config_file_name is not None:
+    fileConfig(config.config_file_name)
 
 
-def export_sql() -> None:
-    """Generate SQL for static analysis; never connect to a database."""
+def run_migrations_offline() -> None:
     context.configure(
         dialect_name="postgresql",
         literal_binds=True,
@@ -26,21 +25,18 @@ def export_sql() -> None:
         context.run_migrations()
 
 
-def migrate() -> None:
-    """Apply revisions in one transaction on the lock-holding connection."""
+def run_migrations_online() -> None:
     url = URL.create(
         "postgresql+psycopg",
         username=os.environ["POSTGRES_USER"],
         database=os.environ["POSTGRES_DB"],
         query={"host": "/var/run/postgresql"},
     )
-
     engine = create_engine(url, poolclass=NullPool)
     with engine.connect() as connection:
         with connection.begin():
-            connection.execute(
-                text(Path(__file__).with_name("lock.sql").read_text(encoding="utf-8"))
-            )
+            lock_sql = Path(__file__).with_name("lock.sql").read_text(encoding="utf-8")
+            connection.execute(text(lock_sql))
             context.configure(
                 connection=connection,
                 transactional_ddl=True,
@@ -51,6 +47,6 @@ def migrate() -> None:
 
 
 if context.is_offline_mode():
-    export_sql()
+    run_migrations_offline()
 else:
-    migrate()
+    run_migrations_online()
