@@ -1,19 +1,27 @@
 # pgmorph
 
-PostgreSQL container images with built-in, versioned schema evolution.
+PostgreSQL container images with integrated, versioned schema evolution.
 
-pgmorph extends the official PostgreSQL image so that a database can initialize on first start and apply pending structural migrations on subsequent starts, without separate migration containers or application-side migration execution.
+The image extends PostgreSQL's native startup logic: a new data directory is initialized normally; on every start, Alembic applies pending application schema revisions through PostgreSQL's temporary local socket before the database starts listening on TCP.
 
-## Status
+## Consumer image
 
-Implementation in progress. No image is published or supported yet.
+Build from a published pgmorph image and copy the project's versioned Alembic scripts to `/opt/pgmorph/migrations/versions/`. The base image owns the Alembic migration environment.
 
-## Scope
+```dockerfile
+FROM ghcr.io/jmeiracorbal/pgmorph:<published-version>
+COPY database/migrations/versions/ /opt/pgmorph/migrations/versions/
+```
 
-- PostgreSQL as the persistent database service.
-- Alembic for versioned schema migrations.
-- Squawk for migration analysis during build and CI.
-- A minimal modification of the official PostgreSQL startup logic.
-- Reproducible, idempotent and failure-safe initialization and schema evolution.
+This shows the intended contract; no public image has been published.
 
-The project does not manage major PostgreSQL engine upgrades or high-availability deployments.
+## Startup guarantees
+
+- Cluster initialization occurs only when `PGDATA` is empty.
+- `/docker-entrypoint-initdb.d` contains only the versioned migration adapter. Other entries are rejected.
+- Alembic determines pending revisions and operates inside a single database transaction with an advisory lock.
+- The server does not listen on TCP before schema migration succeeds.
+- Invalid graphs or migration failures abort startup. Data persist across image updates.
+- No separate migration container, post-start execution or application dependency on Alembic.
+
+Major PostgreSQL upgrades and application-release rollback are outside this project's scope.
