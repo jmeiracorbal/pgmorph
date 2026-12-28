@@ -17,14 +17,8 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           version: "0.14.0"
-      - name: Resolve pgmorph dependencies
-        run: |
-          rm uv.lock
-          uv lock --python 3.12
-          echo PGMORPH_LOCK_BEGIN
-          base64 -w0 uv.lock
-          echo
-          echo PGMORPH_LOCK_END
+      - name: Validate the committed lockfile
+        run: uv lock --check --python 3.12
       - name: Build integration images
         run: |
           docker build --target integration-v1 --tag pgmorph:integration-v1 .
