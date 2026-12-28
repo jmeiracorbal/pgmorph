@@ -12,16 +12,6 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate shell syntax
         run: bash -n docker-entrypoint.sh docker-entrypoint-initdb.d/10-pgmorph.sh tests/integration.sh
-      - uses: astral-sh/setup-uv@v6
-        with:
-          version: "0.14.0"
-      - name: Generate the updated lockfile
-        run: |
-          uv lock --python 3.12
-          echo PGMORPH_LOCK_BEGIN
-          base64 -w0 uv.lock
-          echo
-          echo PGMORPH_LOCK_END
       - name: Build runtime and integration images
         run: |
           docker build --target runtime --tag pgmorph:runtime .
