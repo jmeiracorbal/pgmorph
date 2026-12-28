@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#f6f8fb">
+    <meta name="description" content="pgmorph keeps your PostgreSQL schema in step with your image. Apply Alembic migrations on every startup, without a separate migration container.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="pgmorph — PostgreSQL with schema evolution built in">
+    <meta property="og:description" content="Versioned Alembic migrations, applied automatically when PostgreSQL starts.">
+    <title>pgmorph — Schema evolution, built into PostgreSQL</title>
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to content</a>
+
+    <header class="site-header">
+      <div class="container header-content">
+        <a class="brand" href="#top" aria-label="pgmorph, back to top">
+          <img src="assets/pgmorph.svg" alt="pgmorph" width="156" height="39">
+        </a>
+        <nav class="site-nav" aria-label="Primary navigation">
+          <a href="#why">Overview</a>
+          <a href="#lifecycle">How it works</a>
+          <a href="#integration">Get started</a>
+          <a class="nav-github" href="https://github.com/jmeiracorbal/pgmorph" target="_blank" rel="noopener noreferrer">
+            GitHub <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M7 17 17 7M8 7h9v9"/></svg>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="content">
+      <section class="hero" id="top" aria-labelledby="hero-title">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span> PostgreSQL + Alembic</div>
+            <h1 id="hero-title">Your database schema.<br><span>Always in step.</span></h1>
+            <p class="hero-lead">Package your Alembic revisions with your PostgreSQL image. pgmorph applies pending migrations at startup, before the database starts serving clients.</p>
+            <div class="hero-actions">
+              <a class="button primary" href="#integration">See how to use it <span aria-hidden="true">↗</span></a>
+              <a class="button secondary" href="#lifecycle">Explore the lifecycle</a>
+            </div>
+            <p class="hero-footnote">One PostgreSQL container. Persistent data. No separate migration service.</p>
+          </div>
+
+          <div class="terminal" aria-label="Illustration of the PostgreSQL startup and schema migration sequence">
+            <div class="terminal-head"><div class="terminal-lights" aria-hidden="true"><i></i><i></i><i></i></div><span>startup / pgmorph</span><span class="terminal-ready">sequence</span></div>
+            <div class="terminal-body">
+              <div class="terminal-line"><span class="terminal-index">01</span><span class="terminal-label">postgresql</span><span class="terminal-description">local socket</span><span class="terminal-dot" aria-hidden="true"></span></div>
+              <div class="terminal-connector" aria-hidden="true"></div>
+              <div class="terminal-line emphasized"><span class="terminal-index">02</span><span class="terminal-label">alembic</span><span class="terminal-description">upgrade head</span><span class="terminal-dot" aria-hidden="true"></span></div>
+              <div class="terminal-connector" aria-hidden="true"></div>
+              <div class="terminal-line"><span class="terminal-index">03</span><span class="terminal-label">postgresql</span><span class="terminal-description">accepting clients</span><span class="terminal-dot success" aria-hidden="true"></span></div>
+              <div class="terminal-foot"><span class="checkmark" aria-hidden="true">✓</span> Schema checked before serving traffic</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="why" aria-labelledby="why-title">
+        <div class="container">
+          <div class="section-intro">
+            <div class="section-label">01 / THE IDEA</div>
+            <h2 id="why-title">Schema evolution belongs<br>to the database image.</h2>
+            <p>PostgreSQL's standard initialization scripts run only for a new data directory. pgmorph extends that behavior with Alembic, so an existing database can evolve with the next image.</p>
+          </div>
+          <div class="feature-grid">
+            <article class="feature">
+              <div class="feature-number">01</div>
+              <h3>No migration sidecar</h3>
+              <p>Schema changes run inside the PostgreSQL container itself, using a local database connection.</p>
+            </article>
+            <article class="feature">
+              <div class="feature-number">02</div>
+              <h3>Preserve what matters</h3>
+              <p>Keep the same data volume and the familiar PostgreSQL configuration and first-start hooks.</p>
+            </article>
+            <article class="feature">
+              <div class="feature-number">03</div>
+              <h3>Fail before serving</h3>
+              <p>An invalid revision stops startup and reports the error through Alembic, instead of exposing an outdated schema.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section flow-section" id="lifecycle" aria-labelledby="lifecycle-title">
+        <div class="container">
+          <div class="section-intro compact">
+            <div class="section-label">02 / STARTUP LIFECYCLE</div>
+            <h2 id="lifecycle-title">One startup. Two paths.</h2>
+            <p>Whether PostgreSQL is starting with a new volume or reusing an existing one, it applies the right migrations before accepting client connections.</p>
+          </div>
+          <figure class="diagram-card">
+            <div class="diagram-topline"><strong>PostgreSQL startup</strong><span>same container · local socket</span></div>
+            <div class="diagram-scroll">
+              <img src="assets/lifecycle.svg" alt="Flowchart: start PostgreSQL, check if PGDATA is empty, initialize and run first-start scripts if new or run Alembic on an existing volume, then serve clients." width="1160" height="420">
+            </div>
+            <figcaption class="diagram-caption">First-start scripts are not repeated on existing volumes. Only pending Alembic revisions are applied.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="section integration-section" id="integration" aria-labelledby="integration-title">
+        <div class="container integration-grid">
+          <div class="integration-copy">
+            <div class="section-label">03 / GET STARTED</div>
+            <h2 id="integration-title">Bring your migrations.<br>Keep your workflow.</h2>
+            <p>Extend the pgmorph image matching your PostgreSQL major version and distribution. Copy your existing Alembic revision files into the database image.</p>
+            <div class="ownership">
+              <div class="ownership-item"><span class="ownership-dot" aria-hidden="true"></span><div><h3>You own the revisions</h3><p>Create, review and correct schema changes with Alembic as usual.</p></div></div>
+              <div class="ownership-item"><span class="ownership-dot filled" aria-hidden="true"></span><div><h3>pgmorph owns startup execution</h3><p>It checks the applied revision and runs any pending upgrades before PostgreSQL serves traffic.</p></div></div>
+            </div>
+          </div>
+          <div class="code-panel">
+            <div class="code-head"><span>database/Dockerfile</span><span class="code-language">Dockerfile</span></div>
+            <pre><code><span class="code-keyword">ARG</span> PGMORPH_IMAGE
+<span class="code-keyword">FROM</span> ${PGMORPH_IMAGE}
+
+<span class="code-comment"># Your versioned Alembic revisions</span>
+<span class="code-keyword">COPY</span> database/migrations/versions/ \\
+     /opt/pgmorph/migrations/versions/</code></pre>
+            <p class="code-note">Select an available pgmorph image tag when building, matching the database major version you intend to run.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section compatibility-section" aria-labelledby="compatibility-title">
+        <div class="container compatibility-shell">
+          <div>
+            <div class="section-label">04 / COMPATIBILITY</div>
+            <h2 id="compatibility-title">Built around PostgreSQL.</h2>
+            <p>The schema lifecycle stays consistent across supported PostgreSQL images, including both Debian and Alpine variants.</p>
+          </div>
+          <div class="versions" aria-label="Supported PostgreSQL major versions">
+            <span>15</span><span>16</span><span>17</span><span>18</span><span>19</span>
+            <small>PostgreSQL major versions</small>
+          </div>
+          <div class="distributions"><span>Debian Bookworm</span><span>Debian Trixie</span><span>Alpine 3.24</span><span>Alpine 3.25</span></div>
+        </div>
+      </section>
+
+      <section class="section faq-section" id="faq" aria-labelledby="faq-title">
+        <div class="container faq-grid">
+          <div><div class="section-label">05 / QUESTIONS</div><h2 id="faq-title">The practical details.</h2></div>
+          <div class="faq-items">
+            <details><summary>Will existing data be preserved?</summary><p>Yes. pgmorph uses your existing PostgreSQL data directory and applies pending Alembic revisions. It does not initialize an existing volume again.</p></details>
+            <details><summary>Are initialization scripts repeated?</summary><p>No. Scripts in <code>/docker-entrypoint-initdb.d</code> retain PostgreSQL's first-initialization behavior. On subsequent starts, pgmorph runs its Alembic migration hook.</p></details>
+            <details><summary>What happens when a migration fails?</summary><p>The normal PostgreSQL server does not start accepting client connections. Alembic reports the error; the migration author must correct the revision. pgmorph does not attempt automated repair.</p></details>
+            <details><summary>Does pgmorph upgrade PostgreSQL itself?</summary><p>No. PostgreSQL major-version upgrades are separate from schema migrations and remain your responsibility.</p></details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-content">
+        <a class="footer-brand" href="#top" aria-label="pgmorph, back to top">pgmorph</a>
+        <span>Versioned schemas. Predictable startup.</span>
+        <div><a href="https://github.com/jmeiracorbal/pgmorph" target="_blank" rel="noopener noreferrer">Source</a><a href="https://github.com/jmeiracorbal/pgmorph/issues" target="_blank" rel="noopener noreferrer">Issues</a><a href="https://github.com/jmeiracorbal/pgmorph/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">License</a></div>
+      </div>
+    </footer>
+  </body>
+</html>

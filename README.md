@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/pgmorph.svg" alt="pgmorph" width="360">
+  <img src="site/assets/pgmorph.svg" alt="pgmorph" width="360">
 </p>
 
 <p align="center">
