@@ -53,6 +53,15 @@ stop() {
     docker rm "$container" > /dev/null
 }
 
+for image in pgmorph:integration-v1 pgmorph:integration-v2 pgmorph:integration-bad; do
+    docker run --rm --entrypoint bash "$image" -ec '
+        test -d /database/migrations
+        test ! -e /opt/pgmorph/migrations/versions
+        test -n "$(find /database/migrations -maxdepth 1 -name "*.py" -type f -print -quit)"
+        grep -Fx "version_locations = /database/migrations" /opt/pgmorph/alembic.ini
+    '
+done
+
 start pgmorph:integration-v1
 wait_healthy
 [[ "$(sql 'SELECT version_num FROM alembic_version')" == "0001" ]]
@@ -62,6 +71,11 @@ stop
 
 start pgmorph:integration-v2
 wait_healthy
+# Validate native offline SQL without exporting files or starting another container.
+docker exec "$container" bash -o pipefail -ec '
+    alembic -c /opt/pgmorph/alembic.ini upgrade base:0001 --sql | grep -F "CREATE TABLE records ("
+    alembic -c /opt/pgmorph/alembic.ini upgrade 0001:0002 --sql | grep -F "ALTER TABLE records ADD COLUMN status"
+'
 [[ "$(sql 'SELECT version_num FROM alembic_version')" == "0002" ]]
 [[ "$(sql "SELECT label || ':' || status FROM records WHERE id = 1")" == "preserved:new" ]]
 stop
