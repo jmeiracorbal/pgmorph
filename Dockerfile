@@ -12,14 +12,6 @@ COPY pyproject.toml uv.lock ./
 RUN uv python install 3.12.12 \
     && uv sync --locked --python 3.12.12 --no-dev
 
-FROM builder AS lint
-RUN uv sync --locked --python 3.12.12 --no-dev --group lint
-COPY alembic.ini ./
-COPY migrations/ ./migrations/
-
-FROM lint AS integration-lint
-COPY tests/fixtures/v2/ ./migrations/versions/
-
 FROM ${POSTGRES_IMAGE} AS runtime
 
 WORKDIR /opt/pgmorph
@@ -33,18 +25,18 @@ COPY docker-entrypoint-initdb.d/10-pgmorph.sh /docker-entrypoint-initdb.d/10-pgm
 COPY alembic.ini ./
 COPY migrations/ ./migrations/
 
-RUN mkdir -p /opt/pgmorph/migrations/versions \
+RUN mkdir -p /database/migrations \
     && chmod 755 /usr/local/bin/docker-entrypoint.sh /docker-entrypoint-initdb.d/10-pgmorph.sh
 
 HEALTHCHECK --interval=5s --timeout=5s --retries=20 CMD ["pg_isready", "-h", "127.0.0.1"]
 
 FROM runtime AS integration-v1
-COPY tests/fixtures/v1/ /opt/pgmorph/migrations/versions/
+COPY tests/fixtures/v1/ /database/migrations/
 
 FROM runtime AS integration-v2
-COPY tests/fixtures/v2/ /opt/pgmorph/migrations/versions/
+COPY tests/fixtures/v2/ /database/migrations/
 
 FROM runtime AS integration-bad
-COPY tests/fixtures/bad/ /opt/pgmorph/migrations/versions/
+COPY tests/fixtures/bad/ /database/migrations/
 
 FROM runtime AS final

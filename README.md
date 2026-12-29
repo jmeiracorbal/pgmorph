@@ -24,10 +24,10 @@ No separate migration container, manual migration command, or changes to your ap
 
 ## Use it
 
-Choose a pgmorph image matching your PostgreSQL version and distribution. In your derived image, copy your Alembic revisions to:
+Choose a pgmorph image matching your PostgreSQL version and distribution. Copy your Alembic revision files from any directory in your build context to `/database/migrations/` in your derived image:
 
 ```dockerfile
-COPY database/migrations/versions/ /opt/pgmorph/migrations/versions/
+COPY migrations/ /database/migrations/
 ```
 
-pgmorph handles schema upgrades during startup. You remain in control of your migration scripts.
+The source directory `migrations/` is just an example; only the container destination is required. pgmorph handles schema upgrades during startup. You remain in control of your migration scripts.

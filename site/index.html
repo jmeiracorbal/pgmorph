@@ -108,21 +108,20 @@
           <div class="integration-copy">
             <div class="section-label">GET STARTED</div>
             <h2 id="integration-title">Bring your migrations.<br>Keep your workflow.</h2>
-            <p>Extend the pgmorph image matching your PostgreSQL major version and distribution. Copy your existing Alembic revision files into the database image.</p>
+            <p>Extend the pgmorph image matching your PostgreSQL major version and distribution. Copy your Alembic revision files from any directory in your build context to <code>/database/migrations/</code> in the image.</p>
             <div class="ownership">
               <div class="ownership-item"><span class="ownership-dot" aria-hidden="true"></span><div><h3>You own the revisions</h3><p>Create, review and correct schema changes with Alembic as usual.</p></div></div>
               <div class="ownership-item"><span class="ownership-dot filled" aria-hidden="true"></span><div><h3>pgmorph owns startup execution</h3><p>It checks the applied revision and runs any pending upgrades before PostgreSQL serves traffic.</p></div></div>
             </div>
           </div>
           <div class="code-panel">
-            <div class="code-head"><span>database/Dockerfile</span><span class="code-language">Dockerfile</span></div>
+            <div class="code-head"><span>Dockerfile</span><span class="code-language">Dockerfile</span></div>
             <pre><code><span class="code-keyword">ARG</span> PGMORPH_IMAGE
 <span class="code-keyword">FROM</span> ${PGMORPH_IMAGE}
 
 <span class="code-comment"># Your versioned Alembic revisions</span>
-<span class="code-keyword">COPY</span> database/migrations/versions/ \\
-     /opt/pgmorph/migrations/versions/</code></pre>
-            <p class="code-note">Select an available pgmorph image tag when building, matching the database major version you intend to run.</p>
+<span class="code-keyword">COPY</span> migrations/ /database/migrations/</code></pre>
+            <p class="code-note">Select an image tag matching your PostgreSQL major version. The source directory <code>migrations/</code> is only an example; the destination is fixed.</p>
           </div>
         </div>
       </section>
