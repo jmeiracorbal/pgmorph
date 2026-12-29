@@ -31,3 +31,7 @@ COPY migrations/ /database/migrations/
 ```
 
 The source directory `migrations/` is just an example; only the container destination is required. pgmorph handles schema upgrades during startup. You remain in control of your migration scripts.
+
+## Documentation
+
+See the [wiki](https://github.com/jmeiracorbal/pgmorph/wiki) for architecture and an optional [schema-guard integration in consumer CI](https://github.com/jmeiracorbal/pgmorph/wiki/Schema-Validation).
