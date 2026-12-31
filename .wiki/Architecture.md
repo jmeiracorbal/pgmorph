@@ -59,6 +59,8 @@ flowchart TD
 
 The migration hook runs Alembic's native `upgrade head` in the same container. Alembic resolves revision dependencies using revision identifiers, not alphabetical filenames. The PostgreSQL advisory transaction lock serializes pgmorph migrations. The migration environment requests transactional DDL and one transaction for the upgrade. A migration failure prevents normal startup. Migration authors must still respect PostgreSQL's transactional limitations and avoid operations that deliberately escape transaction boundaries.
 
+See [Migration lifecycle](Migration-Lifecycle) for illustrated incremental execution, idempotence, transaction recovery and reproducibility.
+
 ## Persistence and scope
 
 The standard PostgreSQL data directory persists the database and Alembic's revision table. Consumer migration files are image contents, not data-volume contents. A new image can therefore evolve an existing database while preserving its data. First-start initialization files are not repeated on subsequent starts.
